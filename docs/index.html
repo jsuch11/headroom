@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Headroom shows the 5-hour and weekly limits of every Claude and ChatGPT account you use, in your Mac menu bar, and tells you which one to open next.">
+<meta property="og:title" content="Headroom: know which AI has room left">
+<meta property="og:description" content="Claude and ChatGPT plan limits for every account, in your Mac menu bar. Free and open source.">
+<meta property="og:image" content="https://jsuch11.github.io/headroom/icon.png">
+<link rel="icon" href="icon.png">
+<style>body{margin:0}</style>
+</head>
+<body>
+<title>Headroom for Mac</title>
+<meta name="claude:search" content="Landing page for Headroom, a Mac menu bar app that shows how much of your Claude and ChatGPT plan limits is left across several accounts, when each resets, and which account to use next. A cobalt hero shows the app's dropdown with usage bars, followed by features, how the pick works, privacy notes, install steps and a download button. Product page, app website, menu bar utility.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a product launch page for a small, sharp Mac utility
+   IDEA a level meter under a ceiling: the gap above the bars is your headroom
+   PICTURE the real Headroom dropdown, drawn large under a Mac menu bar, three accounts ticking live
+   COLOUR cobalt field, white, ink, lime accent; green/amber/red only for % left
+   TYPE Sofia Sans Condensed 800 display + Instrument Sans
+   LAYOUT laptop: title left, product right on one cobalt band; phone: title, product, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0d12);--ink:light-dark(#0b0d12,#eef0f6);--soft:light-dark(#5a6072,#a3a9bb);--line:light-dark(#e4e7ef,#22262f);--panel:light-dark(#f3f5fb,#151922);--cobalt:#2340ff;--deep:#1a2fd6;--lime:#d4ff3a;--plenty:#1fb864;--mid:#f5a524;--low:#f04438}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(40px,6vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;line-height:1.02;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(52px,7.4vw,96px)}
+h2{font-size:clamp(36px,4.6vw,56px)}
+h3{font-size:26px}
+p{margin:0}
+.hero{background:linear-gradient(180deg,var(--cobalt),var(--deep));color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1240px;margin:0 auto 56px}
+.brand{display:flex;align-items:center;gap:10px;font:800 26px/1 "Sofia Sans Condensed",sans-serif;text-decoration:none}
+.brand svg{width:34px;height:34px}
+nav .links{display:flex;gap:22px;align-items:center;font-weight:600;font-size:15px}
+nav .links a{text-decoration:none;opacity:.85}
+nav .links a:hover{opacity:1}
+.heroGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center;max-width:1240px;margin:0 auto}
+.lede{font-size:20px;max-width:30em;margin-top:22px;color:#dfe4ff}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:14px;font-weight:700;font-size:17px;text-decoration:none;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn.lime{background:var(--lime);color:#0b0d12}
+.btn.ghost{border:1.5px solid rgba(255,255,255,.5);color:#fff}
+.btn.dark{background:#0b0d12;color:#fff}
+.small{font-size:14px;color:#c6cdfa;margin-top:14px}
+/* the product */
+.mac{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:0 0 26px;box-shadow:0 30px 60px -30px rgba(0,0,40,.6)}
+.menubar{display:flex;justify-content:flex-end;align-items:center;gap:16px;height:34px;padding:0 16px;font-size:13px;font-weight:600;color:#fff;border-bottom:1px solid rgba(255,255,255,.16)}
+.menubar .on{background:rgba(255,255,255,.22);border-radius:6px;padding:3px 8px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.menubar .dim{opacity:.7}
+.drop{margin:10px 16px 0 auto;width:min(400px,100% - 32px);background:light-dark(#fbfbfd,#1b1f2a);color:var(--ink);border-radius:14px;padding:16px;box-shadow:0 20px 50px -10px rgba(0,0,30,.55);display:grid;gap:14px}
+.wm{display:flex;align-items:center;gap:8px;font:800 19px/1 "Sofia Sans Condensed",sans-serif}
+.wm svg{width:22px;height:22px}
+.pick{background:var(--cobalt);color:#fff;border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.tag{justify-self:start;background:var(--lime);color:#0b0d12;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px}
+.pickRow{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pickRow b{font:800 22px/1 "Sofia Sans Condensed",sans-serif}
+.pickRow span{font-size:13px;color:#dfe4ff}
+.acct{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.acct:first-of-type{border-top:0;padding-top:0}
+.acctHead{display:flex;gap:8px;align-items:center;font-weight:700;font-size:15px}
+.dot{width:10px;height:10px;border-radius:50%}
+.plan{font-size:11px;font-weight:600;background:var(--panel);border-radius:99px;padding:1px 7px;color:var(--soft)}
+.win{display:grid;gap:4px}
+.winTop,.winBot{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.winTop span:first-child,.winBot{color:var(--soft)}
+.winBot{font-size:12px}
+.left{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{position:relative;height:8px;border-radius:99px;background:var(--panel)}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:99px}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+.sample{font-size:12px;color:#c6cdfa;text-align:right;margin:10px 18px 0}
+/* sections */
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px}
+.card{background:var(--panel);border-radius:18px;padding:26px;display:grid;gap:12px;align-content:start}
+.card p{color:var(--soft)}
+.icon{width:52px;height:52px;border-radius:14px;background:var(--cobalt);display:grid;place-items:center}
+.icon svg{width:28px;height:28px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.split p{color:var(--soft);margin-top:16px;max-width:34em}
+.compare{background:var(--panel);border-radius:18px;padding:24px;display:grid;gap:18px}
+.cmpRow{display:grid;gap:6px}
+.cmpHead{display:flex;justify-content:space-between;gap:10px;font-weight:700;flex-wrap:wrap}
+.cmpHead span{font-weight:500;color:var(--soft);font-size:14px}
+.verdict{background:var(--lime);color:#0b0d12;border-radius:12px;padding:12px 14px;font-weight:600;font-size:15px}
+.privacy{background:var(--ink);color:var(--bg)}
+.privacy .split p{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.list{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.list li{display:flex;gap:12px;align-items:flex-start;font-size:17px}
+.list li::before{content:"";flex:none;width:14px;height:14px;margin-top:6px;border-radius:4px;background:var(--lime)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
+.steps .card b{font:800 40px/1 "Sofia Sans Condensed",sans-serif;color:var(--cobalt)}
+.code{display:flex;gap:10px;align-items:center;background:#0b0d12;color:#e6e9f2;border-radius:14px;padding:12px 12px 12px 18px;margin-top:24px}
+.code code{flex:1;overflow-x:auto;white-space:nowrap;font:14px/1.5 ui-monospace,Menlo,monospace;padding-block:6px}
+.copy{flex:none;min-height:40px;padding:0 16px;border-radius:10px;border:0;background:var(--lime);color:#0b0d12;font:700 14px "Instrument Sans",sans-serif;cursor:pointer}
+.note{font-size:14px;color:var(--soft);margin-top:12px}
+.final{background:var(--lime);color:#0b0d12;text-align:left}
+.finalGrid{display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+@media(max-width:900px){.heroGrid,.split{grid-template-columns:minmax(0,1fr);gap:36px}.feat,.steps{grid-template-columns:minmax(0,1fr)}nav{margin-bottom:36px}}
+@media(max-width:600px){nav .links a.hide{display:none}.lede{font-size:18px}.drop{margin:10px 10px 0;width:auto}.menubar .dim{display:none}}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="#2340ff"/><rect x="232" y="262" width="560" height="44" rx="22" fill="#d4ff3a"/><rect x="232" y="492" width="128" height="300" rx="40" fill="#fff"/><rect x="448" y="362" width="128" height="430" rx="40" fill="#fff"/><rect x="664" y="572" width="128" height="220" rx="40" fill="#fff"/></symbol>
+</svg>
+
+<header class="band hero">
+  <nav>
+    <a class="brand" href="#top"><svg><use href="#mark"/></svg>Headroom</a>
+    <div class="links">
+      <a class="hide" href="#how">How it works</a>
+      <a class="hide" href="#install">Install</a>
+      <a href="https://github.com/jsuch11/headroom">GitHub</a>
+    </div>
+  </nav>
+  <div class="heroGrid" id="top">
+    <div>
+      <h1>Know which AI has room left.</h1>
+      <p class="lede">Headroom shows the 5-hour and weekly limits of every Claude and ChatGPT account you use, right in your Mac's menu bar, and tells you which one to open next.</p>
+      <div class="ctas">
+        <a class="btn lime" href="https://github.com/jsuch11/headroom/releases/latest/download/Headroom.zip">Download for macOS</a>
+        <a class="btn ghost" href="#how">See how it works</a>
+      </div>
+      <p class="small">Free and open source · macOS 14 or later · Nothing leaves your Mac</p>
+    </div>
+    <div>
+      <div class="mac" aria-label="The Headroom menu bar dropdown">
+        <div class="menubar"><span class="dim">Wed 14:32</span><span class="on"><svg width="14" height="14"><use href="#mark"/></svg><span id="mbTitle"></span></span></div>
+        <div class="drop">
+          <div class="wm"><svg><use href="#mark"/></svg>Headroom</div>
+          <div class="pick"><span class="tag">Use now</span><div class="pickRow"><b id="pickName"></b><span id="pickWhy"></span></div></div>
+          <div id="accts"></div>
+        </div>
+        <p class="sample">Example accounts. Countdowns are live.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Every plan, one glance.</h2>
+    <div class="feat">
+      <div class="card"><div class="icon"><svg viewBox="0 0 28 28"><rect x="3" y="14" width="6" height="11" rx="2" fill="#fff"/><rect x="11" y="8" width="6" height="17" rx="2" fill="#fff"/><rect x="19" y="17" width="6" height="8" rx="2" fill="#fff"/><rect x="3" y="3" width="22" height="2.5" rx="1.25" fill="#d4ff3a"/></svg></div><h3>All your accounts</h3><p>Personal and work Claude, ChatGPT Plus or Pro. Each sits in its own card with every limit it has.</p></div>
+      <div class="card"><div class="icon"><svg viewBox="0 0 28 28"><circle cx="14" cy="15" r="10" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M14 9v6l4 3" stroke="#d4ff3a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div><h3>Resets you can plan around</h3><p>A countdown and the exact time for each window, so you know when Claude comes back before you hit the wall.</p></div>
+      <div class="card"><div class="icon"><svg viewBox="0 0 28 28"><path d="M5 22 L12 14 L16 18 L24 7" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="7" r="3" fill="#d4ff3a"/></svg></div><h3>Pace, not just percent</h3><p>Weekly bars carry a tick for even use. Left of it, you're spending faster than the week allows.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how" style="padding-top:0">
+  <div class="wrap split">
+    <div>
+      <h2>"Use now" does the maths for you.</h2>
+      <p>Headroom picks the account with the most room right now. When two are close, it prefers the one whose week resets sooner, because quota you don't use before a reset is gone.</p>
+      <p>Notifications tell you at 80% and 95% used, and again when a limit you'd nearly used up comes back.</p>
+    </div>
+    <div class="compare">
+      <div class="cmpRow"><div class="cmpHead">Claude Personal <span>71% left · week resets in 1d 4h</span></div><div class="bar"><i style="width:71%;background:var(--plenty)"></i></div></div>
+      <div class="cmpRow"><div class="cmpHead">Claude Team <span>74% left · week resets in 5d 2h</span></div><div class="bar"><i style="width:74%;background:var(--plenty)"></i></div></div>
+      <div class="verdict">Use Claude Personal: almost the same room, and its 71% expires in a day.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band privacy">
+  <div class="wrap split">
+    <div>
+      <h2>Your tokens stay on your Mac.</h2>
+      <p>Headroom talks only to Anthropic and OpenAI. There's no account to create, no server of ours and no analytics.</p>
+    </div>
+    <ul class="list">
+      <li>Sign-in tokens stored in your macOS login Keychain</li>
+      <li>Claude accounts sign in inside the app, one by one</li>
+      <li>ChatGPT limits read from your Codex CLI login</li>
+      <li>Open source, MIT licensed: read every line</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="install">
+  <div class="wrap">
+    <h2>Up and running in a minute.</h2>
+    <div class="steps">
+      <div class="card"><b>1</b><h3>Download</h3><p>Unzip and drag Headroom to Applications. The first time, right-click it and choose Open: it isn't notarized yet.</p></div>
+      <div class="card"><b>2</b><h3>Add Claude</h3><p>Click +, approve in the browser, paste the code back. For a second account, open the link in a private window.</p></div>
+      <div class="card"><b>3</b><h3>Add ChatGPT</h3><p>Run <code>codex login</code> once with your ChatGPT account. Headroom reads your Codex limits from there.</p></div>
+    </div>
+    <div class="code"><code id="cmd">cd ~/Downloads &amp;&amp; curl -fLO https://github.com/jsuch11/headroom/releases/latest/download/Headroom.zip &amp;&amp; unzip -oq Headroom.zip &amp;&amp; mv Headroom.app /Applications/ &amp;&amp; open /Applications/Headroom.app</code><button class="copy" id="copy" type="button">Copy</button></div>
+    <p class="note">Prefer Terminal? This installs it in one go. ChatGPT doesn't publish its chat message caps, so Headroom shows Codex limits. Plan limits come from unofficial endpoints and can change.</p>
+  </div>
+</section>
+
+<section class="band final">
+  <div class="wrap finalGrid">
+    <h2>Stop guessing. Start with the one that has room.</h2>
+    <a class="btn dark" href="https://github.com/jsuch11/headroom/releases/latest/download/Headroom.zip">Download Headroom</a>
+  </div>
+</section>
+
+<section class="band" style="padding-block:28px">
+  <footer class="wrap"><span>Headroom · free and open source for macOS</span><a href="https://github.com/jsuch11/headroom">github.com/jsuch11/headroom</a></footer>
+</section>
+
+<script>
+{
+  const H = 3600e3, D = 24 * H, t0 = Date.now();
+  const accounts = [
+    { name: "Claude Personal", plan: "Pro", color: "#D97757", wins: [["5-hour", 38, 2.2 * H, 5 * H], ["Weekly", 29, 1.17 * D, 7 * D]] },
+    { name: "Claude Team", plan: "Team", color: "#D97757", wins: [["5-hour", 82, 4.1 * H, 5 * H], ["Weekly", 61, 5.1 * D, 7 * D]] },
+    { name: "ChatGPT", plan: "Plus", color: "#10A37F", wins: [["5-hour", 12, 3.4 * H, 5 * H], ["Weekly", 47, 3.3 * D, 7 * D]] }
+  ];
+  const colour = l => l > 50 ? "var(--plenty)" : l > 20 ? "var(--mid)" : "var(--low)";
+  const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + "d " + h + "h" : h ? h + "h " + m + "m" : Math.max(m, 1) + "m"; };
+  const render = () => {
+    const now = Date.now();
+    const rows = accounts.map(a => {
+      const wins = a.wins.map(([label, used, resetIn, len]) => {
+        const left = 100 - used, until = resetIn - (now - t0);
+        const tick = len > 6 * D ? (100 - (1 - until / len) * 100) : null;
+        return { label, left, until, tick };
+      });
+      return { a, wins, avail: Math.min(...wins.map(w => w.left)) };
+    });
+    const best = rows.slice().sort((x, y) => Math.abs(x.avail - y.avail) > 5 ? y.avail - x.avail : x.wins[1].until - y.wins[1].until)[0];
+    document.getElementById("mbTitle").textContent = rows.map(r => r.avail + "%").join(" · ");
+    document.getElementById("pickName").textContent = best.a.name;
+    document.getElementById("pickWhy").textContent = best.avail + "% left · week resets in " + fmt(best.wins[1].until);
+    document.getElementById("accts").innerHTML = rows.map(r => `
+      <div class="acct">
+        <div class="acctHead"><span class="dot" style="background:${r.a.color}"></span>${r.a.name}<span class="plan">${r.a.plan}</span></div>
+        ${r.wins.map(w => `<div class="win">
+          <div class="winTop"><span>${w.label}</span><span class="left" style="color:${colour(w.left)}">${w.left}% left</span></div>
+          <div class="bar"><i style="width:${w.left}%;background:${colour(w.left)}"></i>${w.tick != null ? `<u style="left:${w.tick}%"></u>` : ""}</div>
+          <div class="winBot"><span>Resets in ${fmt(w.until)}</span></div>
+        </div>`).join("")}
+      </div>`).join("");
+  };
+  render();
+  setInterval(render, 30000);
+  const btn = document.getElementById("copy");
+  btn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(document.getElementById("cmd").textContent); btn.textContent = "Copied"; }
+    catch (e) { btn.textContent = "Select and copy"; }
+    setTimeout(() => btn.textContent = "Copy", 2000);
+  });
+}
+</script>
+
+</body>
+</html>
