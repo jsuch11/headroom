@@ -18,6 +18,7 @@ mkdir -p docs
 <link rel="canonical" href="https://getheadroom.run/">
 <meta property="og:url" content="https://getheadroom.run/">
 <meta name="twitter:card" content="summary">
+<script defer data-website-id="dfid_vVYRyjT4xcvBE0Tzkl1ve" data-domain="getheadroom.run" src="https://datafa.st/js/script.js"></script>
 <style>body{margin:0}</style>
 </head>
 <body>
