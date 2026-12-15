@@ -1,18 +1,27 @@
 name: Release
 # Publishing a release on GitHub (which creates its tag) builds the app and attaches Headroom.zip.
+# "Run workflow" builds the current main branch and attaches it to an existing release instead.
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to attach Headroom.zip to (e.g. v0.1.0)"
+        required: true
 permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Show toolchain
+        run: swift --version && sw_vers
       - name: Build app
         run: ./scripts/build-app.sh --zip
       - name: Attach Headroom.zip to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" build/Headroom.zip --clobber
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: gh release upload "$TAG" build/Headroom.zip --clobber
