@@ -13,8 +13,11 @@ mkdir -p docs
 <meta name="description" content="Headroom shows the 5-hour and weekly limits of every Claude and ChatGPT account you use, in your Mac menu bar, and tells you which one to open next.">
 <meta property="og:title" content="Headroom: know which AI has room left">
 <meta property="og:description" content="Claude and ChatGPT plan limits for every account, in your Mac menu bar. Free and open source.">
-<meta property="og:image" content="https://jsuch11.github.io/headroom/icon.png">
+<meta property="og:image" content="https://getheadroom.run/icon.png">
 <link rel="icon" href="icon.png">
+<link rel="canonical" href="https://getheadroom.run/">
+<meta property="og:url" content="https://getheadroom.run/">
+<meta name="twitter:card" content="summary">
 <style>body{margin:0}</style>
 </head>
 <body>
@@ -24,4 +27,5 @@ HEAD
 } > docs/index.html
 cp branding/icon-1024.png docs/icon.png
 touch docs/.nojekyll
+echo "getheadroom.run" > docs/CNAME
 echo "docs/ updated"

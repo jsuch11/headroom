@@ -2,7 +2,8 @@
 
 <h1 align="center">Headroom</h1>
 <p align="center"><b>Know which AI has room left.</b><br>
-Live Claude and ChatGPT limits for every account you use, in your Mac's menu bar.</p>
+Live Claude and ChatGPT limits for every account you use, in your Mac's menu bar.<br>
+<a href="https://getheadroom.run">getheadroom.run</a></p>
 
 ---
 
