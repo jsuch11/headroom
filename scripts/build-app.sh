@@ -3,12 +3,20 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-swift build -c release
+# UNIVERSAL=1 builds for Apple Silicon and Intel (needs full Xcode, used by the release workflow).
+if [[ "${UNIVERSAL:-}" == "1" ]]; then
+  swift build -c release --arch arm64 --arch x86_64
+  BIN=.build/apple/Products/Release/Headroom
+else
+  swift build -c release
+  BIN=.build/release/Headroom
+fi
 
 APP="build/Headroom.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp .build/release/Headroom "$APP/Contents/MacOS/Headroom"
+cp "$BIN" "$APP/Contents/MacOS/Headroom"
+lipo -info "$APP/Contents/MacOS/Headroom" || true
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 iconutil -c icns Resources/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 codesign --force --deep --sign - "$APP"
