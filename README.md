@@ -54,7 +54,7 @@ Claude Code and the Codex CLI use, which can change without notice.
 ./scripts/build-app.sh --install
 ```
 
-Needs Xcode or the Command Line Tools. To ship a release, push a tag like `v0.1.0`: GitHub Actions builds the app
-and attaches `Headroom.zip`.
+Needs Xcode or the Command Line Tools. To ship a release, publish a release on GitHub (for example `v0.1.0`): GitHub Actions builds the app
+and attaches `Headroom.zip` to it.
 
 MIT licensed.
