@@ -16,8 +16,14 @@ jobs:
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Install Rust for the night-shift engine
+        run: |
+          rustup toolchain install stable --profile minimal --target aarch64-apple-darwin,x86_64-apple-darwin
+          rustup default stable
       - name: Show toolchain
-        run: swift --version && sw_vers
+        run: swift --version && cargo --version && sw_vers
       - name: Build app
         run: UNIVERSAL=1 ./scripts/build-app.sh --zip
       - name: Attach Headroom.zip to the release

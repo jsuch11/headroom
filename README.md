@@ -18,6 +18,15 @@ and each resets at a different time. Headroom puts all of them in one place and 
 - **Alerts** at 80% and 95% used, and when a limit you'd nearly used up resets.
 - **Menu bar plus a full overview window.** ⌘-Tab to it, ⌘N to add an account, ⌘R to refresh.
 
+## Night shift (experimental)
+
+The **Night** tab in the overview window lists the ideas you keep coming back to, found on your Mac in your
+agent sessions, notes, TODO comments and issues. This is the first step toward spending the quota you'd
+otherwise lose at reset: later versions will let your coding agents work through these ideas overnight.
+
+It is powered by [sleepytoken](https://github.com/erkamyaman/sleepytoken) by Erkam Yaman (MIT),
+bundled in the app as a helper and kept in `engine/sleepytoken`.
+
 ## Install
 
 Download `Headroom.zip` from the [latest release](../../releases/latest), unzip it and move **Headroom** to Applications.
@@ -42,6 +51,8 @@ Requires macOS 14 or later.
 
 Everything stays on your Mac. Tokens live in your login Keychain, and Headroom only talks to Anthropic and OpenAI.
 No analytics, no server of ours.
+The Night tab reads your notes and agent sessions on your Mac; if the GitHub CLI (`gh`) is installed,
+it also lists your open issues through it.
 
 ## Honest caveat
 
@@ -51,10 +62,11 @@ Claude Code and the Codex CLI use, which can change without notice.
 ## Build from source
 
 ```bash
+git submodule update --init
 ./scripts/build-app.sh --install
 ```
 
-Needs Xcode or the Command Line Tools. To ship a release, publish a release on GitHub (for example `v0.1.0`): GitHub Actions builds the app
+Needs Xcode or the Command Line Tools, and [Rust](https://rustup.rs) for the night-shift engine. To ship a release, publish a release on GitHub (for example `v0.1.0`): GitHub Actions builds the app
 and attaches `Headroom.zip` to it.
 
 MIT licensed.

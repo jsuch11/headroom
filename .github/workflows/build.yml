@@ -1,0 +1,31 @@
+name: Build
+# Builds the app on every push and pull request, so a change that doesn't compile shows up
+# before a release. The built Headroom.zip is kept for a week as a download on the run's page.
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Install Rust for the night-shift engine
+        run: |
+          rustup toolchain install stable --profile minimal --target aarch64-apple-darwin,x86_64-apple-darwin
+          rustup default stable
+      - name: Show toolchain
+        run: swift --version && cargo --version && sw_vers
+      - name: Build app
+        run: UNIVERSAL=1 ./scripts/build-app.sh --zip
+      - name: Check the engine is bundled and answers
+        run: |
+          test -x build/Headroom.app/Contents/Helpers/sleepytoken
+          build/Headroom.app/Contents/Helpers/sleepytoken --version
+          build/Headroom.app/Contents/Helpers/sleepytoken ideas --json --limit 3 | python3 -c 'import json,sys; print(len(json.load(sys.stdin)), "ideas parsed")'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Headroom
+          path: build/Headroom.zip
+          retention-days: 7

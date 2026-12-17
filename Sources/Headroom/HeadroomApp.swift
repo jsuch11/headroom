@@ -10,11 +10,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct HeadroomApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var store = AccountStore()
+    @StateObject private var night = NightStore()
 
     var body: some Scene {
         Window("Headroom", id: "overview") {
             OverviewView()
                 .environmentObject(store)
+                .environmentObject(night)
                 .tint(Brand.cobalt)
         }
         .defaultSize(width: 780, height: 520)
