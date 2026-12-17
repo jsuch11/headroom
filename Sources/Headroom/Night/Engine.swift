@@ -116,7 +116,13 @@ enum Engine {
         group.wait()
         p.waitUntilExit()
         guard p.terminationStatus == 0 else {
-            throw EngineError.failed(p.terminationStatus, String(decoding: errBox.data, as: UTF8.self))
+            // The engine prints its own errors ("✗ …") on stdout, so show both streams.
+            let text = [errBox.data, outData]
+                .map { String(decoding: $0, as: UTF8.self) }
+                .joined(separator: "\n")
+                .replacingOccurrences(of: "\u{1B}\\[[0-9;]*m", with: "", options: .regularExpression)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            throw EngineError.failed(p.terminationStatus, text.isEmpty ? "no message" : text)
         }
         return outData
     }
