@@ -80,38 +80,45 @@ enum Engine {
         }
     }
 
-    /// Runs the engine with `args` off the main thread and returns its standard output.
+    /// Runs the engine with `args` and returns its standard output. The blocking reads happen on a
+    /// dispatch queue, not on Swift's concurrency threads.
     static func run(_ args: [String]) async throws -> Data {
         guard let exe = executable else { throw EngineError.notFound }
-        return try await Task.detached(priority: .userInitiated) {
-            let p = Process()
-            p.executableURL = exe
-            p.arguments = args
-            var env = ProcessInfo.processInfo.environment
-            env["PATH"] = userPath
-            env["NO_COLOR"] = "1"
-            p.environment = env
-            p.standardInput = FileHandle.nullDevice
-            let out = Pipe(), err = Pipe()
-            p.standardOutput = out
-            p.standardError = err
-            try p.run()
-            // Drain stderr concurrently so neither pipe can fill up and stall the engine.
-            let errBox = DataBox()
-            let group = DispatchGroup()
-            group.enter()
-            DispatchQueue.global().async {
-                errBox.data = err.fileHandleForReading.readDataToEndOfFile()
-                group.leave()
+        return try await withCheckedThrowingContinuation { cont in
+            DispatchQueue.global(qos: .userInitiated).async {
+                cont.resume(with: Result { try runBlocking(exe, args) })
             }
-            let outData = out.fileHandleForReading.readDataToEndOfFile()
-            group.wait()
-            p.waitUntilExit()
-            guard p.terminationStatus == 0 else {
-                throw EngineError.failed(p.terminationStatus, String(decoding: errBox.data, as: UTF8.self))
-            }
-            return outData
-        }.value
+        }
+    }
+
+    private static func runBlocking(_ exe: URL, _ args: [String]) throws -> Data {
+        let p = Process()
+        p.executableURL = exe
+        p.arguments = args
+        var env = ProcessInfo.processInfo.environment
+        env["PATH"] = userPath
+        env["NO_COLOR"] = "1"
+        p.environment = env
+        p.standardInput = FileHandle.nullDevice
+        let out = Pipe(), err = Pipe()
+        p.standardOutput = out
+        p.standardError = err
+        try p.run()
+        // Drain stderr concurrently so neither pipe can fill up and stall the engine.
+        let errBox = DataBox()
+        let group = DispatchGroup()
+        group.enter()
+        DispatchQueue.global().async {
+            errBox.data = err.fileHandleForReading.readDataToEndOfFile()
+            group.leave()
+        }
+        let outData = out.fileHandleForReading.readDataToEndOfFile()
+        group.wait()
+        p.waitUntilExit()
+        guard p.terminationStatus == 0 else {
+            throw EngineError.failed(p.terminationStatus, String(decoding: errBox.data, as: UTF8.self))
+        }
+        return outData
     }
 }
 

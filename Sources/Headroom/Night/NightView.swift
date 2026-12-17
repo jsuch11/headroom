@@ -53,7 +53,7 @@ struct NightView: View {
         case .scanning where night.ideas.isEmpty:
             HStack(spacing: 10) {
                 ProgressView().controlSize(.small)
-                Text("Reading your sessions and notes…").foregroundStyle(.secondary)
+                Text("Reading your sessions and notes… this can take a minute or two.").foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
             .padding(.top, 40)
