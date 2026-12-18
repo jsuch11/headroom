@@ -71,6 +71,43 @@ struct UsageSnapshot {
     var available: Double { windows.map(\.percentLeft).min() ?? 0 }
     var bindingWindow: UsageWindow? { windows.min { $0.percentLeft < $1.percentLeft } }
     var weekly: UsageWindow? { windows.first { $0.id == "seven_day" || $0.id == "secondary" } ?? windows.first(where: \.isWeekly) }
+    /// The short (5-hour) window.
+    var session: UsageWindow? {
+        windows.first { $0.id == "five_hour" || $0.id == "primary" }
+            ?? windows.first { ($0.length ?? .infinity) <= 6 * 3600 }
+    }
+}
+
+/// How much of the weekly quota one full 5-hour session uses, learned from your own refreshes:
+/// each time the 5-hour window and the weekly window both go up (with no reset in between),
+/// their increases are added up. Stored per account.
+struct SessionCost: Codable {
+    var weekly: Double = 0      // sum of weekly-% increases
+    var session: Double = 0     // sum of 5-hour-% increases over the same intervals
+
+    /// Weekly % used by a full (100%) 5-hour session, once enough use has been seen.
+    var weeklyPerSession: Double? {
+        guard session >= 15, weekly >= 1 else { return nil }
+        return weekly / session * 100
+    }
+
+    mutating func add(weekly dw: Double, session ds: Double) {
+        weekly += dw
+        session += ds
+        // Let older use fade so the estimate follows changes (new model, new plan).
+        if session > 300 { weekly /= 2; session /= 2 }
+    }
+}
+
+struct SessionEstimate {
+    let weeklyPerSession: Double
+    let sessionsLeft: Double
+
+    var text: String {
+        let n = sessionsLeft >= 10 ? "\(Int(sessionsLeft.rounded()))" : String(format: "%.1f", sessionsLeft)
+        return "≈ \(n) full 5-hour sessions left this week"
+    }
+    var detail: String { "A full 5-hour session uses about \(Int(weeklyPerSession.rounded()))% of your week" }
 }
 
 enum AccountState {

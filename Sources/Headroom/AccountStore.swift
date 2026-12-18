@@ -27,8 +27,11 @@ final class AccountStore: ObservableObject {
         didSet { UserDefaults.standard.set(refreshInterval, forKey: "refreshInterval"); startTimer() }
     }
 
+    @Published private(set) var sessionCosts: [UUID: SessionCost] = [:]
+
     private var timer: Timer?
     private var lastPercents: [String: Double] = [:]
+    private var lastWindows: [UUID: (session: UsageWindow, weekly: UsageWindow)] = [:]
 
     private var fileURL: URL {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -55,6 +58,9 @@ final class AccountStore: ObservableObject {
     func remove(_ a: Account) {
         accounts.removeAll { $0.id == a.id }
         states[a.id] = nil
+        sessionCosts[a.id] = nil
+        lastWindows[a.id] = nil
+        saveSessionCosts()
         if a.provider == .claude { Keychain.delete(ClaudeProvider.tokenKey(a.id)) }
         save()
     }
@@ -74,6 +80,14 @@ final class AccountStore: ObservableObject {
         guard let d = try? Data(contentsOf: fileURL),
               let a = try? JSONDecoder().decode([Account].self, from: d) else { return }
         accounts = a
+        if let c = UserDefaults.standard.data(forKey: "sessionCosts"),
+           let costs = try? JSONDecoder().decode([UUID: SessionCost].self, from: c) {
+            sessionCosts = costs
+        }
+    }
+
+    private func saveSessionCosts() {
+        if let d = try? JSONEncoder().encode(sessionCosts) { UserDefaults.standard.set(d, forKey: "sessionCosts") }
     }
 
     private func save() {
@@ -108,6 +122,7 @@ final class AccountStore: ObservableObject {
             guard accounts.contains(where: { $0.id == a.id }) else { return }
             states[a.id] = .loaded(s)
             checkAlerts(a, s)
+            learnSessionCost(a, s)
         } catch {
             let ue = error as? UsageError
             states[a.id] = .failed(error.localizedDescription, needsSignIn: ue?.needsSignIn ?? false, last: previous)
@@ -130,6 +145,34 @@ final class AccountStore: ObservableObject {
             let lr = l.snapshot.weekly?.resetsAt ?? .distantFuture
             let rr = r.snapshot.weekly?.resetsAt ?? .distantFuture
             return lr > rr
+        }
+    }
+
+    /// How many full 5-hour sessions the rest of this week's quota holds, from the learned cost of one.
+    func sessionEstimate(_ a: Account) -> SessionEstimate? {
+        guard let weekly = snapshot(a)?.weekly,
+              let per = sessionCosts[a.id]?.weeklyPerSession, per > 0 else { return nil }
+        return SessionEstimate(weeklyPerSession: per, sessionsLeft: weekly.percentLeft / per)
+    }
+
+    private func learnSessionCost(_ a: Account, _ s: UsageSnapshot) {
+        guard let session = s.session, let weekly = s.weekly, session.id != weekly.id else { return }
+        defer { lastWindows[a.id] = (session, weekly) }
+        guard let prev = lastWindows[a.id],
+              Self.sameWindow(prev.session, session), Self.sameWindow(prev.weekly, weekly) else { return }
+        let ds = session.percentUsed - prev.session.percentUsed
+        let dw = weekly.percentUsed - prev.weekly.percentUsed
+        guard ds > 0, dw >= 0 else { return }
+        sessionCosts[a.id, default: SessionCost()].add(weekly: dw, session: ds)
+        saveSessionCosts()
+    }
+
+    /// Same window instance: no reset happened between the two readings.
+    private static func sameWindow(_ a: UsageWindow, _ b: UsageWindow) -> Bool {
+        switch (a.resetsAt, b.resetsAt) {
+        case let (x?, y?): abs(x.timeIntervalSince(y)) < 300
+        case (nil, nil): b.percentUsed >= a.percentUsed
+        default: false
         }
     }
 

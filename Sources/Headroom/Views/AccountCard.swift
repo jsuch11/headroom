@@ -71,6 +71,22 @@ struct AccountCard: View {
             ForEach(compact ? Array(s.windows.prefix(2)) : s.windows) { w in
                 UsageBar(window: w, compact: compact)
             }
+            sessionEstimate
+        }
+    }
+
+    @ViewBuilder private var sessionEstimate: some View {
+        if let e = store.sessionEstimate(account) {
+            VStack(alignment: .leading, spacing: 1) {
+                Label(e.text, systemImage: "hourglass")
+                    .font((compact ? Font.caption : .callout).weight(.semibold))
+                if !compact { Text(e.detail).font(.caption2).foregroundStyle(.secondary) }
+            }
+            .help("Learned from how your weekly usage grows while you use 5-hour sessions on this account.")
+        } else if !compact, store.snapshot(account)?.session != nil, store.snapshot(account)?.weekly != nil {
+            Label("Session estimate: learning from your use…", systemImage: "hourglass")
+                .font(.caption2).foregroundStyle(.secondary)
+                .help("Appears once Headroom has seen about 15% of a 5-hour session being used.")
         }
     }
 }
